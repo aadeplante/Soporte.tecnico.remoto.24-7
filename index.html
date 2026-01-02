@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Soporte Técnico - Matrix</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #000;
+            overflow: hidden; /* Evitar barras de desplazamiento */
+            font-family: 'Courier New', Courier, monospace;
+        }
+        canvas {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+<canvas id="matrixCanvas"></canvas>
+
+<script>
+    const canvas = document.getElementById('matrixCanvas');
+    const ctx = canvas.getContext('2d');
+
+    // Ajustar el canvas al tamaño de la ventana
+    let w = canvas.width = window.innerWidth;
+    let h = canvas.height = window.innerHeight;
+
+    // CONTENIDO DEL ANUNCIO
+    // Dividimos las líneas largas para que quepan en pantalla
+    const content = [
+        { text: "💻 TÉCNICO EN INFORMÁTICA", size: 24, color: "#fff", bold: true },
+        { text: "ASISTENCIA REMOTA INMEDIATA", size: 20, color: "#fff", bold: true },
+        { text: "--------------------------------", size: 16, color: "#888", bold: false },
+        { text: "¿Tu PC falló? ¡No importa la hora!", size: 18, color: "#ffff00", bold: false },
+        { text: "Brindo asistencia técnica las 24hs", size: 16, color: "#ccc", bold: false },
+        { text: "para emergencias de PC y Laptops.", size: 16, color: "#ccc", bold: false },
+        { text: "", size: 10, color: "#000", bold: false }, // Espacio
+        { text: "🔧 MIS SERVICIOS:", size: 18, color: "#00ffff", bold: true },
+        { text: "✅ Asistencia guiada por WhatsApp.", size: 16, color: "#fff", bold: false },
+        { text: "✅ Soporte para Windows y Linux.", size: 16, color: "#fff", bold: false },
+        { text: "✅ Diagnóstico y solución de problemas.", size: 16, color: "#fff", bold: false },
+        { text: "", size: 10, color: "#000", bold: false }, // Espacio
+        { text: "🚀 ¿TU PC NO ES COMPATIBLE CON WIN 11?", size: 18, color: "#ff00ff", bold: true },
+        { text: "¡No la cambies! La adaptamos con Linux:", size: 16, color: "#fff", bold: false },
+        { text: "• Mantiene tus programas de Windows.", size: 14, color: "#ccc", bold: false },
+        { text: "• Compatible con 95% de juegos.", size: 14, color: "#ccc", bold: false },
+        { text: "• Tu equipo funcionará más rápido.", size: 14, color: "#ccc", bold: false },
+        { text: "", size: 10, color: "#000", bold: false }, // Espacio
+        { text: "📞 CONTACTO DIRECTO:", size: 20, color: "#00ff00", bold: true },
+        { text: "11 2742 7996", size: 28, color: "#fff", bold: true },
+        { text: "Ariel Alejandro Deplante", size: 16, color: "#aaa", bold: false },
+        { text: "Tu solución técnica al instante.", size: 14, color: "#888", bold: false }
+    ];
+
+    // CONFIGURACIÓN MATRIX
+    const cols = Math.floor(w / 20) + 1;
+    const ypos = Array(cols).fill(0);
+    let colorTick = 0;
+    let isRed = false;
+
+    // Bucle principal de animación
+    function draw() {
+        // 1. DIBUJAR EL FONDO MATRIX
+        // Capa negra semitransparente para crear el efecto de desvanecimiento (estela)
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+        ctx.fillRect(0, 0, w, h);
+
+        // Lógica de parpadeo (Rojo vs Verde)
+        colorTick++;
+        if (colorTick > 60) { // Cambia cada ~1 segundo (60 frames)
+            isRed = !isRed;
+            colorTick = 0;
+        }
+        
+        // Color de la letra Matrix
+        ctx.fillStyle = isRed ? '#ff0000' : '#0f0';
+        ctx.font = '15pt monospace';
+
+        ypos.forEach((y, ind) => {
+            // Generar carácter aleatorio (Katakana + Latino + Números)
+            const text = String.fromCharCode(Math.random() * 128);
+            const x = ind * 20;
+            ctx.fillText(text, x, y);
+
+            // Reiniciar la gota al azar si pasa de 100px para variar alturas
+            if (y > 100 + Math.random() * 10000) ypos[ind] = 0;
+            else ypos[ind] = y + 20;
+        });
+
+        // 2. DIBUJAR EL CARTEL DE INFORMACIÓN
+        drawInfoCard();
+    }
+
+    function drawInfoCard() {
+        // Configuración del recuadro
+        const cardWidth = Math.min(600, w - 40); // Máximo 600px o ancho pantalla
+        // Calcular altura basada en el contenido
+        let totalHeight = 40; 
+        content.forEach(line => totalHeight += line.size + 8);
+        
+        const cardX = (w - cardWidth) / 2;
+        const cardY = (h - totalHeight) / 2;
+
+        // Fondo del recuadro (Negro sólido con borde brillante)
+        ctx.fillStyle = 'rgba(10, 10, 10, 0.95)';
+        ctx.fillRect(cardX, cardY, cardWidth, totalHeight);
+        
+        // Borde del recuadro (sigue el color del parpadeo)
+        ctx.strokeStyle = isRed ? '#ff0000' : '#00ff00';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(cardX, cardY, cardWidth, totalHeight);
+
+        // Renderizar el texto
+        let currentY = cardY + 40;
+        ctx.textAlign = "center";
+
+        content.forEach(line => {
+            ctx.font = `${line.bold ? 'bold' : ''} ${line.size}px Arial, sans-serif`;
+            ctx.fillStyle = line.color;
+            
+            // Efecto de sombra para legibilidad
+            ctx.shadowColor = "black";
+            ctx.shadowBlur = 4;
+            
+            ctx.fillText(line.text, w / 2, currentY);
+            
+            // Quitar sombra para el siguiente ciclo (rendimiento)
+            ctx.shadowBlur = 0;
+            
+            currentY += line.size + 8; // Espaciado entre líneas
+        });
+    }
+
+    // Actualizar cada 50ms
+    setInterval(draw, 50);
+
+    // Redimensionar si cambia la ventana
+    window.addEventListener('resize', () => {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+    });
+
+</script>
+</body>
+</html>
